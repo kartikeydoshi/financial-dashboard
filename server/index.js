@@ -25,6 +25,9 @@ app.use(bodyParser.urlencoded({ extended: false }));
 app.use(cors());
 
 /* ROUTES */
+app.get("/", (req, res) => {
+  res.send("Financial Dashboard API is running");
+});
 app.use("/kpi", kpiRoutes);
 app.use("/product", productRoutes);
 app.use("/transaction", transactionRoutes);
@@ -39,10 +42,17 @@ mongoose
   .then(async () => {
     app.listen(PORT, () => console.log(`Server Port: ${PORT}`));
 
-    /* ADD DATA ONE TIME ONLY OR AS NEEDED */
-    // await mongoose.connection.db.dropDatabase();
-    // KPI.insertMany(kpis);
-    // Product.insertMany(products);
-    // Transaction.insertMany(transactions);
+    /* SEED DATA IF DATABASE IS EMPTY */
+    try {
+      const kpiCount = await KPI.countDocuments();
+      if (kpiCount === 0) {
+        await KPI.insertMany(kpis);
+        await Product.insertMany(products);
+        await Transaction.insertMany(transactions);
+        console.log("Database seeded successfully with initial data.");
+      }
+    } catch (seedError) {
+      console.error("Error during initial seeding:", seedError);
+    }
   })
   .catch((error) => console.log(`${error} did not connect`));
